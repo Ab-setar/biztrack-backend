@@ -252,7 +252,7 @@ export const openApiSpec = {
                     "400": {
                         description:
                             "Invalid customer or items, duplicate product, " +
-                            "or not enough stock",
+                            "not enough stock, or a total above 99999999.99",
                         ...jsonContent(errorBody)
                     },
                     "401": unauthorized,

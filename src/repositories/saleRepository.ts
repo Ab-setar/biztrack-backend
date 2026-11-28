@@ -49,7 +49,7 @@ export const insertSale = async (
     client: PoolClient,
     customerId: number,
     userId: number | undefined,
-    totalAmount: number
+    totalAmount: string
 ): Promise<SaleRow> => {
     const result = await client.query<SaleRow>(
         `INSERT INTO sales

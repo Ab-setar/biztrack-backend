@@ -1,6 +1,7 @@
 import pool from "../db/database.js";
 import { AppError } from "../utils/AppError.js";
 import { logger } from "../utils/logger.js";
+import { MAX_AMOUNT_CENTS, formatMoney, parseMoney } from "../utils/money.js";
 import * as saleRepository from "../repositories/saleRepository.js";
 
 export type SaleItemInput = {
@@ -33,7 +34,7 @@ export const createSale = async (
             throw new AppError("Customer not found", 404);
         }
 
-        let totalAmount = 0;
+        let totalCents = 0n;
 
         const lines: {
             product_id: number;
@@ -61,7 +62,12 @@ export const createSale = async (
                 );
             }
 
-            totalAmount += Number(product.price) * item.quantity;
+            totalCents += parseMoney(product.price) * BigInt(item.quantity);
+
+            // The total column holds at most 99,999,999.99
+            if (totalCents > MAX_AMOUNT_CENTS) {
+                throw new AppError("Sale total is too large", 400);
+            }
 
             lines.push({
                 product_id: item.product_id,
@@ -74,7 +80,7 @@ export const createSale = async (
             client,
             customerId,
             userId,
-            totalAmount
+            formatMoney(totalCents)
         );
 
         for (const line of lines) {
